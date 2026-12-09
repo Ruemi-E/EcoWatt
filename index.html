@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoWatt · Energía Solar &amp; Cotizador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+  <!-- Navegación superior limpia estilo editorial -->
+  <header class="site-header no-print">
+    <div class="header-inner">
+      <a href="#" class="brand" aria-label="EcoWatt Inicio">
+        <span class="brand-wordmark">ECOWATT</span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Menú principal">
+        <button type="button" class="nav-link" data-open-modal="modal-upload" aria-label="Subir recibo de luz">Subir recibo</button>
+        <button type="button" class="nav-link" data-open-modal="modal-params" aria-label="Datos de consumo">Consumo</button>
+        <button type="button" class="nav-link" data-open-modal="modal-panels" aria-label="Paneles solares">Paneles</button>
+        <button type="button" class="nav-link" data-open-modal="modal-vendors" aria-label="Proveedores">Proveedores</button>
+        <button type="button" class="nav-link" data-open-modal="modal-labor" aria-label="Mano de obra">Mano de obra</button>
+        <button type="button" class="nav-link" data-open-modal="modal-quote" aria-label="Cotización">Cotización</button>
+      </nav>
+
+      <div class="header-utils">
+        <button type="button" id="btn-info-popover" class="icon-util" title="Información de tarifa" aria-label="Información de tarifa" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9.5" />
+            <line x1="12" y1="16" x2="12" y2="11.5" />
+            <circle cx="12" cy="8.2" r="0.8" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+
+        <button type="button" class="icon-util" data-open-modal="modal-quote" title="Ver cotización" aria-label="Ver cotización">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </button>
+
+        <button type="button" class="pill-btn pill-dark pill-sm" data-open-modal="modal-upload">
+          Cotizar ahora
+        </button>
+      </div>
+    </div>
+
+    <!-- Popover flotante de detalle tarifario -->
+    <div id="info-popover" class="floating-popover hidden" role="dialog" aria-label="Detalle de tarifa">
+      <div class="popover-head">
+        <strong id="popover-tariff-title">Detalle de tarifa</strong>
+        <button type="button" class="close-x" id="close-popover" aria-label="Cerrar">×</button>
+      </div>
+      <p id="popover-tariff-body"></p>
+    </div>
+  </header>
+
+  <main class="page-main no-print">
+    <!-- HERO EDITORIAL FULL-BLEED -->
+    <section class="hero-banner">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1>Energía solar diseñada para tu consumo</h1>
+          <p class="hero-sub">Sube tu recibo de luz y cotiza tu sistema al instante con precios reales.</p>
+          <div class="hero-ctas">
+            <button type="button" class="pill-btn pill-dark" data-open-modal="modal-upload">Subir recibo</button>
+            <button type="button" class="pill-btn pill-outline" data-open-modal="modal-quote">Ver cotización</button>
+            <button type="button" class="text-link" data-open-modal="modal-params">Ajustar datos</button>
+          </div>
+        </div>
+
+        <!-- Visual limpio de panel solar estilo producto flagship -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="panel-showcase-art">
+            <svg viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="panelBody" x1="60" y1="30" x2="460" y2="300" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E293B" />
+                  <stop offset="55%" stop-color="#0F172A" />
+                  <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+                <linearGradient id="glassSheen" x1="80" y1="40" x2="310" y2="260" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+                  <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="aluFrame" x1="0" y1="0" x2="520" y2="340" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E2E8F0" />
+                  <stop offset="50%" stop-color="#94A3B8" />
+                  <stop offset="100%" stop-color="#CBD5E1" />
+                </linearGradient>
+                <filter id="softShadow" x="20" y="20" width="480" height="310" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.16" />
+                </filter>
+              </defs>
+
+              <g filter="url(#softShadow)">
+                <!-- Marco aluminio -->
+                <rect x="66" y="34" width="388" height="248" rx="14" fill="url(#aluFrame)" />
+                <!-- Superficie de celdas -->
+                <rect x="74" y="42" width="372" height="232" rx="9" fill="url(#panelBody)" />
+                <!-- Cuadrícula de celdas monocristalinas -->
+                <g stroke="#334155" stroke-width="1.2" opacity="0.85">
+                  <line x1="136" y1="42" x2="136" y2="274" />
+                  <line x1="198" y1="42" x2="198" y2="274" />
+                  <line x1="260" y1="42" x2="260" y2="274" />
+                  <line x1="322" y1="42" x2="322" y2="274" />
+                  <line x1="384" y1="42" x2="384" y2="274" />
+                  <line x1="74" y1="100" x2="446" y2="100" />
+                  <line x1="74" y1="158" x2="446" y2="158" />
+                  <line x1="74" y1="216" x2="446" y2="216" />
+                </g>
+                <!-- Busbars finos -->
+                <g stroke="#64748B" stroke-width="0.6" opacity="0.45">
+                  <line x1="74" y1="71" x2="446" y2="71" />
+                  <line x1="74" y1="129" x2="446" y2="129" />
+                  <line x1="74" y1="187" x2="446" y2="187" />
+                  <line x1="74" y1="245" x2="446" y2="245" />
+                </g>
+                <!-- Reflejo de vidrio -->
+                <path d="M74 51C74 46 78 42 83 42H295L160 274H83C78 274 74 270 74 265V51Z" fill="url(#glassSheen)" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de contexto interactiva al pie del hero -->
+      <div class="shell hero-bar">
+        <div class="context-bar" role="button" tabindex="0" data-open-modal="modal-params" title="Clic para editar datos">
+          <span class="ctx-pill" id="ctx-kwh">1,210 kWh</span>
+          <span class="ctx-pill ctx-accent" id="ctx-tariff">Tarifa DAC</span>
+          <span class="ctx-pill" id="ctx-state">CDMX · 5.2 HSP</span>
+          <span class="ctx-pill" id="ctx-bill">$8,950 / bim</span>
+          <span class="ctx-edit">Editar</span>
+        </div>
+
+        <div class="hero-bar-right">
+          <div class="segmented-control" role="group" aria-label="Objetivo de cobertura">
+            <button type="button" class="seg-btn active" data-target-mode="minimum">Consumo mínimo</button>
+            <button type="button" class="seg-btn" data-target-mode="full">100% consumo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: 4 TARJETAS DE RESUMEN (ESTILO PRODUCTO SAMSUNG #F7F7F7) -->
+    <section class="shell section-block">
+      <div class="section-head">
+        <h2>Tu cálculo en resumen</h2>
+        <div id="demo-buttons" class="demo-chips"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="product-tile" data-open-modal="modal-panels" role="button" tabindex="0">
+          <span class="tile-eyebrow">Sistema requerido</span>
+          <strong class="tile-metric" id="kpi-panels">9 paneles</strong>
+          <span class="tile-blue" id="kpi-kwp">4.95 kWp</span>
+          <span class="tile-sub" id="kpi-panel-name">Monocristalino PERC 550W</span>
+          <span class="tile-action">Cambiar panel</span>
+        </article>
+
+        <article class="product-tile">
+          <span class="tile-eyebrow">Nuevo recibo estimado</span>
+          <strong class="tile-metric" id="kpi-new-bill">$62</strong>
+          <span class="tile-blue" id="kpi-dac-badge">Sale de DAC</span>
+          <span class="tile-sub" id="kpi-period-sub">por bimestre</span>
+        </article>
+
+        <article class="product-tile">
+          <span class="tile-eyebrow">Ahorro anual</span>
+          <strong class="tile-metric" id="kpi-annual-savings">$53,328</strong>
+          <span class="tile-blue" id="kpi-savings-pct">Ahorra 99%</span>
+          <span class="tile-sub" id="kpi-25y-savings">25 años: $2.2M</span>
+        </article>
+
+        <article class="product-tile tile-featured" data-open-modal="modal-quote" role="button" tabindex="0">
+          <span class="tile-eyebrow">Inversión total</span>
+          <strong class="tile-metric" id="kpi-total-inv">$67,341</strong>
+          <span class="tile-blue" id="kpi-roi">ROI 1.3 años</span>
+          <span class="tile-sub" id="kpi-inv-sub">Equipos + mano de obra</span>
+          <span class="tile-action tile-action-dark">Abrir cotización</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: RECOMENDADO PARA TI + GRÁFICAS -->
+    <section class="shell section-block">
+      <div class="bento-two">
+        <!-- Tarjeta izquierda: Configuración recomendada -->
+        <article class="feature-tile">
+          <div class="tile-head">
+            <div>
+              <span class="badge-blue" id="sys-rec-badge">Recomendado</span>
+              <h3 id="sys-panel-title">9× Monocristalino PERC 550W</h3>
+            </div>
+            <div class="head-btns">
+              <button type="button" class="pill-btn pill-outline pill-xs" data-open-modal="modal-vendors" id="btn-active-vendor">SolaMart ▾</button>
+              <button type="button" class="pill-btn pill-outline pill-xs" data-open-modal="modal-panels">Cambiar</button>
+            </div>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-item">
+              <span>Generación</span>
+              <strong id="spec-gen">—</strong>
+            </div>
+            <div class="spec-item">
+              <span>Espacio en techo</span>
+              <strong id="spec-area">—</strong>
+            </div>
+            <div class="spec-item">
+              <span>Inversor</span>
+              <strong id="spec-inv">—</strong>
+            </div>
+            <div class="spec-item">
+              <span>CO₂ evitado</span>
+              <strong id="spec-co2">—</strong>
+            </div>
+          </div>
+
+          <!-- Barra lineal delgada estilo Samsung -->
+          <div class="coverage-box">
+            <div class="coverage-head">
+              <span>Cobertura energética</span>
+              <strong id="spec-coverage">100%</strong>
+            </div>
+            <div class="coverage-track">
+              <div class="coverage-fill" id="spec-coverage-bar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="tile-footer-actions">
+            <button type="button" class="pill-btn pill-dark" data-open-modal="modal-quote">Cotización completa</button>
+            <button type="button" class="pill-btn pill-outline" id="btn-quick-pdf">PDF</button>
+            <button type="button" class="pill-btn pill-outline" id="btn-quick-wa">WhatsApp</button>
+          </div>
+        </article>
+
+        <!-- Tarjeta derecha: Gráficas -->
+        <article class="feature-tile">
+          <div class="tile-head">
+            <h3 id="chart-title">Recibo: Antes vs Después</h3>
+            <div class="chart-tabs" role="tablist">
+              <button type="button" class="chart-tab active" data-chart-view="bill">Recibo</button>
+              <button type="button" class="chart-tab" data-chart-view="25y">25 años</button>
+            </div>
+          </div>
+
+          <div id="chart-panel-bill" class="svg-stage"></div>
+          <div id="chart-panel-25y" class="svg-stage hidden"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="shell footer-inner">
+      <span class="brand-wordmark small-mark">ECOWATT</span>
+      <span class="footer-note">Cálculos de referencia basados en radiación promedio (HSP) y catálogo de distribuidores en México.</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 1: SUBIR RECIBO
+       ========================================================= -->
+  <div id="modal-upload" class="modal-backdrop no-print" aria-hidden="true">
+    <div class="modal-window modal-md" role="dialog" aria-modal="true" aria-labelledby="title-upload">
+      <div class="modal-header">
+        <div>
+          <h3 id="title-upload">Subir recibo de luz</h3>
+          <span class="modal-sub">PDF o fotografía · Procesamiento 100% local</span>
+        </div>
+        <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button">
+          <input id="file-input" type="file" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+          <div class="dropzone-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M12 18v-6" /><path d="m9 15 3-3 3 3" />
+            </svg>
+          </div>
+          <p class="dropzone-title">Arrastra tu archivo o <span>explora tu dispositivo</span></p>
+          <span class="dropzone-hint">PDF, JPG, PNG o WebP</span>
+        </div>
+
+        <div id="parse-progress" class="parse-progress hidden">
+          <div class="progress-header">
+            <span id="parse-status-text">Leyendo...</span>
+            <span id="parse-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="parse-bar" class="progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="parse-result" class="parse-result hidden"></div>
+
+        <div class="modal-divider"><span>o prueba con un ejemplo</span></div>
+        <div id="modal-demo-buttons" class="demo-chips center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 2: DATOS DE CONSUMO
+       ========================================================= -->
+  <div id="modal-params" class="modal-backdrop no-print" aria-hidden="true">
+    <div class="modal-window modal-md" role="dialog" aria-modal="true" aria-labelledby="title-params">
+      <div class="modal-header">
+        <div>
+          <h3 id="title-params">Datos de consumo</h3>
+          <span class="modal-sub" id="state-hsp-hint">Ajusta cualquier valor</span>
+        </div>
+        <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="bill-form" class="bill-form" autocomplete="off">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-kwh">Consumo (kWh)</label>
+              <input id="input-kwh" type="number" min="50" max="50000" step="1" value="1210" required />
+            </div>
+            <div class="form-group">
+              <label for="input-cycle">Periodo</label>
+              <select id="input-cycle">
+                <option value="bimestral" selected>Bimestral</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-tariff">Tarifa</label>
+              <select id="input-tariff">
+                <option value="1">Tarifa 1</option>
+                <option value="1A">Tarifa 1A</option>
+                <option value="1B">Tarifa 1B</option>
+                <option value="1C">Tarifa 1C</option>
+                <option value="1D">Tarifa 1D</option>
+                <option value="1E">Tarifa 1E</option>
+                <option value="1F">Tarifa 1F</option>
+                <option value="DAC" selected>Tarifa DAC</option>
+                <option value="PDBT">Tarifa PDBT</option>
+                <option value="GDMTO">Tarifa GDMTO</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="input-bill-mxn">Pago actual (MXN)</label>
+              <input id="input-bill-mxn" type="number" min="0" max="500000" step="10" value="8950" placeholder="0 = auto" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-state">Estado (HSP)</label>
+              <select id="input-state"></select>
+            </div>
+            <div class="form-group">
+              <label for="input-roof">Tipo de techo</label>
+              <select id="input-roof">
+                <option value="losa" selected>Losa / Azotea plana</option>
+                <option value="lamina">Lámina / Nave</option>
+                <option value="teja">Inclinado / Teja</option>
+                <option value="reducido">Espacio reducido</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="history-details">
+            <summary>Promediar historial (6 periodos)</summary>
+            <div class="history-grid" id="history-inputs">
+              <input type="number" min="0" placeholder="P1" data-hist="0" />
+              <input type="number" min="0" placeholder="P2" data-hist="1" />
+              <input type="number" min="0" placeholder="P3" data-hist="2" />
+              <input type="number" min="0" placeholder="P4" data-hist="3" />
+              <input type="number" min="0" placeholder="P5" data-hist="4" />
+              <input type="number" min="0" placeholder="P6" data-hist="5" />
+            </div>
+            <button type="button" id="btn-apply-history" class="pill-btn pill-outline pill-xs">Aplicar promedio</button>
+          </details>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn pill-dark" data-close-modal>Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 3: PANELES E INVERSOR
+       ========================================================= -->
+  <div id="modal-panels" class="modal-backdrop no-print" aria-hidden="true">
+    <div class="modal-window modal-xl" role="dialog" aria-modal="true" aria-labelledby="title-panels">
+      <div class="modal-header">
+        <div>
+          <h3 id="title-panels">Elegir panel solar e inversor</h3>
+          <span class="modal-sub" id="recommendation-reason">—</span>
+        </div>
+        <div class="modal-head-right">
+          <select id="select-inverter-type" class="inline-select" aria-label="Tipo de inversor">
+            <option value="string" selected>Inversor Central</option>
+            <option value="micro">Microinversores</option>
+          </select>
+          <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="panel-cards" class="panel-grid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn pill-dark" data-close-modal>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 4: PROVEEDORES REALES, CSV Y API
+       ========================================================= -->
+  <div id="modal-vendors" class="modal-backdrop no-print" aria-hidden="true">
+    <div class="modal-window modal-xl" role="dialog" aria-modal="true" aria-labelledby="title-vendors">
+      <div class="modal-header">
+        <div>
+          <h3 id="title-vendors">Proveedores reales (México)</h3>
+          <span class="modal-sub">Compara distribuidores, sube tu CSV o conecta tu API</span>
+        </div>
+        <div class="modal-head-right">
+          <div class="margin-pill" title="Margen comercial agregado al costo del proveedor">
+            <label for="input-margin">Margen:</label>
+            <input id="input-margin" type="number" min="0" max="100" step="1" value="0" />
+            <span>%</span>
+          </div>
+          <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+        </div>
+      </div>
+
+      <div class="vendor-tabs" role="tablist">
+        <button type="button" class="v-tab active" data-vendor-tab="catalog">Distribuidores MX</button>
+        <button type="button" class="v-tab" data-vendor-tab="csv">Mi Lista (CSV / Excel)</button>
+        <button type="button" class="v-tab" data-vendor-tab="api">API Syscom</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="vtab-catalog" class="vtab-panel">
+          <div id="vendor-cards" class="vendor-grid"></div>
+        </div>
+
+        <div id="vtab-csv" class="vtab-panel hidden">
+          <div class="csv-box">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="csv-vendor-name">Nombre de tu proveedor / lista</label>
+                <input id="csv-vendor-name" type="text" value="Mi Distribuidor Solar" />
+              </div>
+              <div class="form-group" style="justify-content: flex-end">
+                <button type="button" id="btn-download-csv" class="pill-btn pill-outline pill-sm">Descargar plantilla CSV</button>
+              </div>
+            </div>
+
+            <div class="csv-upload-row">
+              <input id="csv-file-input" type="file" accept=".csv,text/csv" />
+              <button type="button" id="btn-clear-csv" class="text-link hidden">Eliminar lista guardada</button>
+            </div>
+            <div id="csv-status" class="parse-result hidden"></div>
+          </div>
+        </div>
+
+        <div id="vtab-api" class="vtab-panel hidden">
+          <div class="api-single">
+            <div class="api-card">
+              <h4>Syscom México (API OAuth2)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="syscom-id">Client ID</label>
+                  <input id="syscom-id" type="text" placeholder="Client ID de developers.syscom.mx" />
+                </div>
+                <div class="form-group">
+                  <label for="syscom-secret">Client Secret</label>
+                  <input id="syscom-secret" type="password" placeholder="Client Secret" />
+                </div>
+              </div>
+              <div class="api-search-row">
+                <input id="syscom-query" type="text" value="panel solar 550w" />
+                <button type="button" id="btn-syscom-search" class="pill-btn pill-dark pill-xs">Consultar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="api-results" class="api-results hidden"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn pill-dark" data-close-modal>Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 5: MANO DE OBRA (REFERENCIA MÉXICO EDITABLE)
+       ========================================================= -->
+  <div id="modal-labor" class="modal-backdrop no-print" aria-hidden="true">
+    <div class="modal-window modal-md" role="dialog" aria-modal="true" aria-labelledby="title-labor">
+      <div class="modal-header">
+        <div>
+          <h3 id="title-labor">Mano de obra</h3>
+          <span class="modal-sub">Tarifas reales de mercado en México (editables)</span>
+        </div>
+        <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="bill-form">
+          <label class="labor-toggle-row">
+            <input id="labor-enabled" type="checkbox" checked />
+            <span>Incluir mano de obra en la cotización</span>
+          </label>
+
+          <div class="demo-chips" id="labor-presets">
+            <button type="button" class="demo-btn active" data-labor-preset="standard">Estándar ($550/panel)</button>
+            <button type="button" class="demo-btn" data-labor-preset="complex">Teja / Altura ($700/panel)</button>
+            <button type="button" class="demo-btn" data-labor-preset="scale">Volumen ($380/panel)</button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="labor-per-panel">Montaje por panel (MXN)</label>
+              <input id="labor-per-panel" type="number" min="0" max="5000" step="50" value="550" />
+            </div>
+            <div class="form-group">
+              <label for="labor-electrical">Conexión inversor y obra AC/DC</label>
+              <input id="labor-electrical" type="number" min="0" max="50000" step="100" value="4500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="labor-engineering">Ingeniería y gestión interconexión</label>
+              <input id="labor-engineering" type="number" min="0" max="30000" step="100" value="3000" />
+            </div>
+            <div class="form-group">
+              <label for="labor-logistics">Flete / maniobras / viáticos</label>
+              <input id="labor-logistics" type="number" min="0" max="50000" step="100" value="0" />
+            </div>
+          </div>
+
+          <div class="labor-summary-box">
+            <div class="total-row">
+              <span>Montaje (<span id="labor-panel-count">9</span> paneles)</span>
+              <strong id="labor-panels-subtotal">$4,950</strong>
+            </div>
+            <div class="total-row">
+              <span>Inversor, ingeniería y logística</span>
+              <strong id="labor-fixed-subtotal">$7,500</strong>
+            </div>
+            <div class="total-row grand-total">
+              <span>Total mano de obra (sin IVA)</span>
+              <strong id="labor-total-preview">$12,450 MXN</strong>
+            </div>
+          </div>
+
+          <p class="modal-sub" style="margin:0">
+            Referencia México: cuadrilla $300–$700/panel. El trámite ante ventanilla CFE es $0 (gratuito); el monto de gestión cubre diagrama unifilar y carpeta técnica.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn pill-dark" data-close-modal>Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA FLOTANTE 6: COTIZACIÓN FORMAL (IMPRIMIBLE)
+       ========================================================= -->
+  <div id="modal-quote" class="modal-backdrop quote-modal-backdrop" aria-hidden="true">
+    <div class="modal-window modal-xl quote-window" role="dialog" aria-modal="true" aria-labelledby="title-quote">
+      <div class="print-only print-header">
+        <div class="print-brand">
+          <span class="brand-wordmark">ECOWATT</span>
+          <div>
+            <h1 id="print-company-name">EcoWatt Energía Solar</h1>
+            <p id="print-company-contact">contacto@ecowatt.mx · Tel. (55) 1234-5678</p>
+          </div>
+        </div>
+        <div class="print-meta">
+          <div class="print-folio">COTIZACIÓN #<span id="print-folio">EW-2026-001</span></div>
+          <div id="print-date"></div>
+          <div>Vigencia: 15 días</div>
+        </div>
+      </div>
+
+      <div class="modal-header no-print">
+        <div>
+          <h3 id="title-quote">Cotización del proyecto</h3>
+          <span class="modal-sub">Edita precios, conceptos o datos del cliente</span>
+        </div>
+        <div class="modal-head-right">
+          <button id="btn-reset-quote" class="text-link" type="button">Restaurar</button>
+          <button id="btn-whatsapp" class="pill-btn pill-outline pill-xs" type="button">WhatsApp</button>
+          <button id="btn-print-quote" class="pill-btn pill-dark pill-xs" type="button">Exportar PDF</button>
+          <button type="button" class="close-x" data-close-modal aria-label="Cerrar">×</button>
+        </div>
+      </div>
+
+      <div class="modal-body quote-body">
+        <div class="quote-parties">
+          <div class="party-card">
+            <label><span>Cliente</span><input id="q-client-name" type="text" value="Familia Hernández López" /></label>
+            <label><span>No. Servicio</span><input id="q-service-number" type="text" value="124 890 341 205" /></label>
+            <label><span>Tarifa / Zona</span><input id="q-client-location" type="text" readonly /></label>
+          </div>
+          <div class="party-card">
+            <label><span>Empresa</span><input id="q-company-name" type="text" value="EcoWatt Energía Solar" /></label>
+            <label><span>Contacto</span><input id="q-company-contact" type="text" value="contacto@ecowatt.mx · Tel. (55) 1234-5678" /></label>
+            <label><span>Folio</span><input id="q-folio" type="text" value="EW-2026-001" /></label>
+          </div>
+        </div>
+
+        <div id="quote-system-summary" class="quote-summary-banner"></div>
+
+        <div class="table-wrap">
+          <table class="quote-table">
+            <thead>
+              <tr>
+                <th style="width: 50%">Concepto</th>
+                <th style="width: 9%" class="num">Cant.</th>
+                <th style="width: 10%">Unidad</th>
+                <th style="width: 15%" class="num">P. Unit.</th>
+                <th style="width: 13%" class="num">Importe</th>
+                <th style="width: 3%" class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="quote-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="quote-footer-grid">
+          <div class="quote-notes">
+            <div class="quote-labor-placeholder" data-open-modal="modal-labor" role="button" tabindex="0">
+              <span id="quote-labor-status"><strong>Mano de obra:</strong> Incluida en la tabla</span>
+              <span class="vendor-link no-print">Editar tarifas →</span>
+            </div>
+            <button id="btn-add-item" class="pill-btn pill-outline pill-xs no-print" type="button">+ Agregar concepto</button>
+            <div class="warranty-chips">
+              <span>✓ Garantía <strong id="q-warranty-power">25</strong> años paneles</span>
+              <span>✓ 10 años inversor</span>
+              <span>✓ Monitoreo Wi-Fi</span>
+            </div>
+          </div>
+
+          <div class="quote-totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <strong id="q-subtotal">$0</strong>
+            </div>
+            <div class="total-row">
+              <label for="q-discount">Descuento (%)</label>
+              <div class="discount-control">
+                <input id="q-discount" type="number" min="0" max="50" step="1" value="0" class="no-print" />
+                <span id="q-discount-amount">$0</span>
+              </div>
+            </div>
+            <div class="total-row">
+              <span>IVA (16%)</span>
+              <strong id="q-iva">$0</strong>
+            </div>
+            <div class="total-row grand-total">
+              <span>Total</span>
+              <strong id="q-total">$0 MXN</strong>
+            </div>
+            <div class="roi-pill" id="q-roi-pill">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
